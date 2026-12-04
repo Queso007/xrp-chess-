@@ -263,9 +263,15 @@ async function init() {
 }
 
 async function signIn() {
+  const btn = $('signinBtn');
+  btn.disabled = true;
+  btn.textContent = 'Contacting Xaman — please wait…';
+  // NOTE (2026-12-04): on a cold Render start this request can take up to
+  // ~60s before the QR appears. The button now says so, so it no longer
+  // looks dead while the server wakes up.
   const r = await fetch('/api/auth/xaman', {method:'POST'});
   const data = await r.json();
-  if (data.error) { alert(data.error); return; }
+  if (data.error) { alert(data.error); btn.disabled = false; btn.textContent = 'Sign in with Xaman'; return; }
   $('authStart').classList.add('hidden');
   $('qr').classList.remove('hidden');
   $('qrImg').src = data.qr;
