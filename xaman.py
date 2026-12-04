@@ -141,11 +141,16 @@ def poll_payload(api_key: str, api_secret: str, uuid: str) -> dict:
 def validate_ott(api_key: str, api_secret: str, ott: str) -> dict:
     """Resolve an xApp one-time token to the user's account.
 
-    Per Xaman docs the OTT is exchanged server-side; the response carries
-    the user's XRPL account. Parsed defensively in case of shape changes.
+    Per Xaman docs (xumm.readme.io "xapp/ott/:token") the OTT is exchanged
+    server-side with a GET to /platform/xapp/ott/{token}; the response
+    carries the user's verified XRPL account (r-address) at top level.
+    NOTE: this used to POST to /platform/payload/ott/{token}, which Xaman
+    rejects with 404 "Endpoint unknown or method invalid" — that broke
+    automatic in-Xaman sign-in and forced every reviewer onto the manual
+    QR flow (fixed 2026-12-04 after Mai reported it on ticket #110348).
     """
-    resp = requests.post(
-        f"{XAMAN_API}/platform/payload/ott/{ott}",
+    resp = requests.get(
+        f"{XAMAN_API}/platform/xapp/ott/{ott}",
         headers=_headers(api_key, api_secret),
         timeout=15,
     )
